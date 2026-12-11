@@ -2,6 +2,7 @@
 x-local: &local
   image: fastapi-template:local
   build: { target: local }
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}" # own the files written to the mounted folder
   volumes: [..:/app]
 
 services:

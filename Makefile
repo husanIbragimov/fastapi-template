@@ -2,6 +2,9 @@ COMPOSE = docker compose --env-file .envs/.env -f docker/compose.yml
 LOCAL   = $(COMPOSE) -f docker/compose.local.yml
 PROD    = $(COMPOSE) -f docker/compose.prod.yml
 
+export HOST_UID := $(shell id -u)
+export HOST_GID := $(shell id -g)
+
 .PHONY: help init up down logs migrate migration superuser test lint format shell prod-up prod-down
 
 help: ## Show all commands
