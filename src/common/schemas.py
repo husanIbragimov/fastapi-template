@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import Depends, Query
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, create_model
 
 
 class Schema(BaseModel):
@@ -15,6 +15,22 @@ class PatchSchema(Schema):
 
     def changes(self) -> dict:
         return self.model_dump(exclude_unset=True)
+
+
+def partial(model: type[BaseModel]) -> type[PatchSchema]:
+    """A PATCH base made from a create schema: same fields and checks, none required.
+
+    Use it as a base class: `class CategoryUpdate(partial(CategoryCreate)): ...`.
+    A field left out of the body is not changed; an explicit null is rejected with 422
+    unless the field's own type allows None.
+    """
+    fields = {}
+    for name, info in model.model_fields.items():
+        annotation = info.annotation
+        if info.metadata:  # keep constraints such as max_length and validators
+            annotation = Annotated[(annotation, *info.metadata)]
+        fields[name] = (annotation, None)
+    return create_model(f"Partial{model.__name__}", __base__=PatchSchema, **fields)
 
 
 class Page[T](Schema):

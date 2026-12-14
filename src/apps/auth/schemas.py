@@ -7,6 +7,7 @@ from src.common.schemas import PatchSchema, Schema
 
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
 Password = Annotated[str, StringConstraints(min_length=8, max_length=128)]
+AnyPassword = Annotated[str, StringConstraints(max_length=128)]  # checked against a stored hash
 FullName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
 
 
@@ -19,7 +20,7 @@ class RegisterIn(Schema):
 
 class LoginIn(Schema):
     email: Email
-    password: Annotated[str, StringConstraints(max_length=128)]
+    password: AnyPassword
 
 
 class GoogleLoginIn(Schema):
@@ -44,7 +45,7 @@ class ResetPasswordIn(Schema):
 
 
 class ChangePasswordIn(Schema):
-    old_password: Annotated[str, StringConstraints(max_length=128)]
+    old_password: AnyPassword
     new_password: Password
 
 
@@ -65,10 +66,7 @@ class UserOut(Schema):
     created_at: datetime
 
 
-class UserCreate(Schema):
-    email: Email
-    password: Password
-    full_name: FullName
+class UserCreate(RegisterIn):
     is_superuser: bool = False
 
 
@@ -77,7 +75,6 @@ class ProfileUpdate(PatchSchema):
     full_name: FullName = None
 
 
-class UserUpdate(PatchSchema):
-    full_name: FullName = None
+class UserUpdate(ProfileUpdate):
     is_active: bool = None
     is_superuser: bool = None
